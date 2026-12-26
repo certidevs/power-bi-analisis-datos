@@ -1,0 +1,21 @@
+// Módulo 5. Una medida dentro de un iterador se calcula para cada fila.
+// Sumar las ventas de cada producto da el total. Y comparar cada producto con
+// la media de todos dice cuántos venden más que esa media.
+//
+// RESULTADO
+// Ventas totales | Suma por producto | Media por producto | Productos sobre la media
+// 900.767,05 | 900.767,05 | 25.021,31 | 11
+
+DEFINE
+    MEASURE Producto[Productos sobre la media] =
+        VAR MediaVentas = AVERAGEX(Producto, [Ventas])
+        RETURN
+            COUNTROWS(FILTER(Producto, [Ventas] > MediaVentas))
+
+EVALUATE
+ROW(
+    "Ventas totales", [Ventas],
+    "Suma por producto", SUMX(Producto, [Ventas]),
+    "Media por producto", AVERAGEX(Producto, [Ventas]),
+    "Productos sobre la media", [Productos sobre la media]
+)

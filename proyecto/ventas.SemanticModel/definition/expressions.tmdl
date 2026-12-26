@@ -1,0 +1,147 @@
+expression exportacion_pedidos =
+		let
+		    Origen = Csv.Document(File.Contents(CarpetaDatos & "\exportacion_pedidos.csv"), [Delimiter=";", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+		    #"Corregir unidades" = Table.ReplaceValue(#"Encabezados promovidos","dos","2",Replacer.ReplaceValue,{"Uds."}),
+		    #"Tipo cambiado" = Table.TransformColumnTypes(#"Corregir unidades",{{"Nº Pedido", Int64.Type}, {"Fecha ", type text}, {"Ciudad", type text}, {"canal", type text}, {"Categoría", type text}, {"Producto", type text}, {"Uds.", Int64.Type}, {"Precio", type number}, {"Dto", type number}, {"Importe (EUR)", type text}}),
+		    #"Tipo cambiado con configuración regional" = Table.TransformColumnTypes(#"Tipo cambiado", {{"Fecha ", type date}}, "es-ES"),
+		    #"Tipo cambiado con configuración regional1" = Table.TransformColumnTypes(#"Tipo cambiado con configuración regional", {{"Importe (EUR)", Currency.Type}}, "es-ES"),
+		    #"Texto recortado" = Table.TransformColumns(#"Tipo cambiado con configuración regional1",{{"Ciudad", Text.Trim, type text}}),
+		    #"Texto limpio" = Table.TransformColumns(#"Texto recortado",{{"Ciudad", Text.Clean, type text}}),
+		    #"Poner En Mayúsculas Cada Palabra" = Table.TransformColumns(#"Texto limpio",{{"Ciudad", Text.Proper, type text}}),
+		    #"Duplicados quitados" = Table.Distinct(#"Poner En Mayúsculas Cada Palabra")
+		in
+		    #"Duplicados quitados"
+	lineageTag: 612c7ecc-2f3e-4493-96d7-39fc442bfdc6
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+
+expression pedidos =
+		let
+		    Origen = Csv.Document(File.Contents("C:\brujula\datos\pedidos.csv"),[Delimiter=",", Columns=5, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+		    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"pedido_id", Int64.Type}, {"cliente_id", Int64.Type}, {"fecha", type datetime}, {"canal", type text}, {"estado", type text}})
+		in
+		    #"Tipo cambiado"
+	lineageTag: 1e21eec6-ed4d-49ed-9bee-cec0c4e3f859
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+
+expression CarpetaDatos = "C:\brujula\datos" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: dfcb2856-943a-41f5-8197-c160ce1d2647
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Text
+
+expression FicheroEjemplo = "ventas_semana.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 625b4496-29ca-4f54-bf93-c31d8eb5eb7c
+	queryGroup: LimpiarFichero
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Text
+
+expression EjemploLimpieza =
+		let
+		    Origen = Csv.Document(
+		        File.Contents(CarpetaDatos & "\" & FicheroEjemplo),
+		        [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]
+		    ),
+		    Cabeceras = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+		    Tipos = Table.TransformColumnTypes(
+		        Cabeceras,
+		        {{"unidades", Int64.Type}, {"precio", type number}, {"descuento", type number}},
+		        "en-US"
+		    ),
+		    Ciudades = Table.TransformColumns(Tipos, {{"ciudad", each Text.Trim(_), type text}}),
+		    Importe = Table.AddColumn(
+		        Ciudades,
+		        "importe_calculado",
+		        each [unidades] * [precio] * (1 - [descuento]),
+		        type number
+		    )
+		in
+		    Importe
+	lineageTag: 8a03cc75-2718-407e-8da7-5f4aa6c0231f
+	queryGroup: LimpiarFichero
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+
+expression LimpiarFichero =
+		let
+		    Origen = (CarpetaDatos as text, FicheroEjemplo as text) => let
+		    Origen = Csv.Document(
+		        File.Contents(CarpetaDatos & "\" & FicheroEjemplo),
+		        [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]
+		    ),
+		    Cabeceras = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+		    Tipos = Table.TransformColumnTypes(
+		        Cabeceras,
+		        {{"unidades", Int64.Type}, {"precio", type number}, {"descuento", type number}},
+		        "en-US"
+		    ),
+		    Ciudades = Table.TransformColumns(Tipos, {{"ciudad", each Text.Trim(_), type text}}),
+		    Importe = Table.AddColumn(
+		        Ciudades,
+		        "importe_calculado",
+		        each [unidades] * [precio] * (1 - [descuento]),
+		        type number
+		    )
+		in
+		    Importe
+		in
+		    Origen
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""EjemploLimpieza""}" ]
+	lineageTag: e42ea2e4-6144-4e2d-8fcf-ffda0f6d7a5f
+	queryGroup: LimpiarFichero
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Function
+
+expression 'Función invocada' =
+		let
+		    Origen = LimpiarFichero("C:\brujula\datos", "ventas_semana.csv")
+		in
+		    Origen
+	lineageTag: 207f00e0-64c5-4296-b27b-d18cd797836e
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+
+expression 'Función invocada (2)' =
+		let
+		    Origen = LimpiarFichero("C:\brujula\datos", "ventas.csv")
+		in
+		    Origen
+	lineageTag: 71df46a4-1785-40d3-bc9d-d7e377707651
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+
+expression objetivos =
+		let
+		    Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCk9NUtJRMjQAAhBtBKJjdaKVQjJT81ISgUIWEBlLmIRjQQGQawIRNQWLxgIA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Canal = _t, #"01/06/2025" = _t, #"01/07/2025" = _t]),
+		    #"Tipo cambiado" = Table.TransformColumnTypes(Origen,{{"Canal", type text}, {"01/06/2025", Int64.Type}, {"01/07/2025", Int64.Type}}),
+		    #"Otras columnas con anulación de dinamización" = Table.UnpivotOtherColumns(#"Tipo cambiado", {"Canal"}, "Atributo", "Valor"),
+		    #"Tipo cambiado con configuración regional" = Table.TransformColumnTypes(#"Otras columnas con anulación de dinamización", {{"Atributo", type date}}, "es-ES"),
+		    #"Columnas con nombre cambiado" = Table.RenameColumns(#"Tipo cambiado con configuración regional",{{"Atributo", "Mes"}, {"Valor", "Objetivo"}}),
+		    #"Columna condicional agregada" = Table.AddColumn(#"Columnas con nombre cambiado", "Grupo", each if [Canal] = "Web" then "Web" else "Otro"),
+		    #"Texto en mayúsculas insertado" = Table.AddColumn(#"Columna condicional agregada", "MAYÚSCULAS", each Text.Upper([Canal]), type text)
+		in
+		    #"Texto en mayúsculas insertado"
+	lineageTag: c1e0d6cc-9221-47b4-8687-48832f813ae2
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

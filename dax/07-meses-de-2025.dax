@@ -1,0 +1,37 @@
+// Módulo 5. Cada mes de 2025 con el mismo mes de 2024, el crecimiento y el
+// acumulado del año.
+//
+// RESULTADO
+// Mes | Ventas | Año anterior | Crecimiento | Acumulado del año
+// 1 | 38.382,13 | 30.781,52 | 0,2469 | 38.382,13
+// 2 | 28.744,56 | 25.732,43 | 0,1171 | 67.126,69
+// 3 | 33.751,66 | 29.157,66 | 0,1576 | 100.878,35
+// 4 | 36.745,11 | 32.087,75 | 0,1451 | 137.623,46
+// 5 | 41.878,83 | 40.237,55 | 0,0408 | 179.502,29
+// 6 | 41.056,07 | 44.642,27 | -0,0803 | 220.558,35
+// 7 | 53.124,09 | 40.095,43 | 0,3249 | 273.682,44
+// 8 | 44.888,81 | 33.765,38 | 0,3294 | 318.571,25
+// 9 | 40.100,83 | 27.989,03 | 0,4327 | 358.672,08
+// 10 | 36.071,42 | 26.231,61 | 0,3751 | 394.743,50
+// 11 | 43.611,79 | 43.515,87 | 0,0022 | 438.355,28
+// 12 | 47.858,32 | 40.316,98 | 0,1871 | 486.213,60
+
+DEFINE
+    MEASURE Ventas[Ventas año anterior] =
+        CALCULATE([Ventas], SAMEPERIODLASTYEAR(Fecha[Date]))
+    MEASURE Ventas[Crecimiento] =
+        DIVIDE([Ventas] - [Ventas año anterior], [Ventas año anterior])
+    MEASURE Ventas[Acumulado del año] = TOTALYTD([Ventas], Fecha[Date])
+
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(
+        Fecha[Mes],
+        "Ventas", [Ventas],
+        "Año anterior", [Ventas año anterior],
+        "Crecimiento", [Crecimiento],
+        "Acumulado del año", [Acumulado del año]
+    ),
+    Fecha[Año] = 2025
+)
+ORDER BY Fecha[Mes]

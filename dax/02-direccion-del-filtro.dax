@@ -1,0 +1,28 @@
+// Módulo 4. La categoría filtra las ventas, pero no llega a los clientes.
+// La primera columna repite los 1200 clientes en todas las filas. La segunda
+// cruza la relación en los dos sentidos, solo dentro de esa medida.
+//
+// RESULTADO
+// categoria | Clientes | Clientes con compra
+// Acampada | 1200 | 490
+// Accesorios | 1200 | 761
+// Calzado | 1200 | 440
+// Electrónica | 1200 | 466
+// Mochilas | 1200 | 623
+// Ropa | 1200 | 719
+
+DEFINE
+    MEASURE Cliente[Clientes] = COUNTROWS(Cliente)
+    MEASURE Cliente[Clientes con compra] =
+        CALCULATE(
+            COUNTROWS(Cliente),
+            CROSSFILTER(Ventas[cliente_id], Cliente[cliente_id], BOTH)
+        )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Producto[categoria],
+    "Clientes", [Clientes],
+    "Clientes con compra", [Clientes con compra]
+)
+ORDER BY Producto[categoria]

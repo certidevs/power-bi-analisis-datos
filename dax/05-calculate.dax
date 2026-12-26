@@ -1,0 +1,26 @@
+// Módulo 5. Lo que cambia CALCULATE en cada fila de canal.
+// "Solo web" sustituye el filtro de la fila, así que repite la misma cifra.
+// Con KEEPFILTERS se cumplen los dos filtros a la vez: App y Tienda, en blanco.
+// REMOVEFILTERS quita el canal para dividir entre el total.
+//
+// RESULTADO
+// canal | Ventas | Web, sustituye | Web, conserva | Parte del total
+// Web | 509.259,84 | 509.259,84 | 509.259,84 | 0,5654
+// App | 263.338,91 | 509.259,84 |  | 0,2923
+// Tienda | 128.168,30 | 509.259,84 |  | 0,1423
+
+DEFINE
+    MEASURE Ventas[Web, sustituye] = CALCULATE([Ventas], Ventas[canal] = "Web")
+    MEASURE Ventas[Web, conserva] = CALCULATE([Ventas], KEEPFILTERS(Ventas[canal] = "Web"))
+    MEASURE Ventas[Parte del total] =
+        DIVIDE([Ventas], CALCULATE([Ventas], REMOVEFILTERS(Ventas[canal])))
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Ventas[canal],
+    "Ventas", [Ventas],
+    "Web, sustituye", [Web, sustituye],
+    "Web, conserva", [Web, conserva],
+    "Parte del total", [Parte del total]
+)
+ORDER BY [Ventas] DESC

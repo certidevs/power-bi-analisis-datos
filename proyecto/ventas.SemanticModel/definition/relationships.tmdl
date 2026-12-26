@@ -1,0 +1,22 @@
+relationship 649aa3a3-26c5-4555-880f-a74c3366c90a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Ventas.fecha
+	toColumn: LocalDateTable_2b99e8e8-9b21-4bd8-aa9b-e6bdec473eca.Date
+
+relationship AutoDetected_00e89be8-b6f3-49bc-82e7-78bf8ff51125
+	fromColumn: Ventas.producto_id
+	toColumn: Producto.producto_id
+
+relationship 07578f3c-2392-4dc9-8a82-458998c9fa75
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Cliente.fecha_alta
+	toColumn: LocalDateTable_11486333-980b-4f38-b9dd-6b888a13f642.Date
+
+relationship AutoDetected_a73717fe-d184-413e-bc27-c221e2cd2464
+	fromColumn: Ventas.cliente_id
+	toColumn: Cliente.cliente_id
+
+relationship c85533e9-4686-0cda-2195-2aa3d8870eec
+	fromColumn: Ventas.Dia
+	toColumn: Fecha.Date
+

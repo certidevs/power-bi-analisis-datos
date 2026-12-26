@@ -1,0 +1,24 @@
+name: comprobar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Instalar las bibliotecas
+        run: uv sync --frozen
+
+      - name: Descargar los datos de Brújula
+        run: uv run python datos/descargar.py
+
+      - name: Comparar cada resultado con los datos
+        run: uv run python comprobar.py

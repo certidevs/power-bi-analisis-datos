@@ -1,0 +1,5 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    Ventas[canal],
+    "Gasto medio entregado", [Gasto medio entregado]
+)

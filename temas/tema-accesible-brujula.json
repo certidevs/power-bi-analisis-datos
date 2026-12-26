@@ -1,0 +1,12 @@
+{
+  "name": "Tema accesible Brújula",
+  "dataColors": [
+    "#005A9C",
+    "#B14600",
+    "#5C2D91",
+    "#006B54"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#242424",
+  "tableAccent": "#005A9C"
+}

@@ -1,0 +1,66 @@
+table Cliente
+	lineageTag: 3eaa1f39-6fb3-466c-b135-b1ddec1b29e2
+
+	column cliente_id
+		dataType: int64
+		formatString: 0
+		lineageTag: cf036143-b1d6-4d2b-86ab-a7b0d125a5b4
+		summarizeBy: none
+		sourceColumn: cliente_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre
+		dataType: string
+		lineageTag: ee6aac5a-9dc4-49af-9244-056f654497cb
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column ciudad
+		dataType: string
+		lineageTag: b326e3a3-fb7f-404c-ba4e-2614122190d2
+		summarizeBy: none
+		sourceColumn: ciudad
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_alta
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 46b79375-68fc-48d5-80b2-736cc1e45de3
+		summarizeBy: none
+		sourceColumn: fecha_alta
+
+		variation Variation
+			isDefault
+			relationship: 07578f3c-2392-4dc9-8a82-458998c9fa75
+			defaultHierarchy: LocalDateTable_11486333-980b-4f38-b9dd-6b888a13f642.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column captacion
+		dataType: string
+		lineageTag: 150c04dd-95ca-4724-87c7-5d5d294142d9
+		summarizeBy: none
+		sourceColumn: captacion
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Cliente = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\brujula\datos\clientes.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"cliente_id", Int64.Type}, {"nombre", type text}, {"ciudad", type text}, {"fecha_alta", type date}, {"captacion", type text}})
+				in
+				    #"Tipo cambiado"
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

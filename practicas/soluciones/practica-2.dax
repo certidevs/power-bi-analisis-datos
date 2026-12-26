@@ -1,0 +1,22 @@
+// Práctica 2. Parte de las ventas de cada categoría que se hace con descuento.
+// KEEPFILTERS no hace falta: descuento no está en las filas.
+//
+// RESULTADO
+// categoria | Parte con descuento
+// Ropa | 0,2373
+// Electrónica | 0,2090
+// Calzado | 0,2065
+// Accesorios | 0,1951
+// Mochilas | 0,1760
+// Acampada | 0,1720
+
+DEFINE
+    MEASURE Ventas[Parte con descuento] =
+        DIVIDE(CALCULATE([Ventas], Ventas[descuento] > 0), [Ventas])
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Producto[categoria],
+    "Parte con descuento", [Parte con descuento]
+)
+ORDER BY [Parte con descuento] DESC

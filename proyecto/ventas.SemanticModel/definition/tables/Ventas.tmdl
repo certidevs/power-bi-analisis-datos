@@ -1,0 +1,227 @@
+table Ventas
+	lineageTag: 382ec894-e4d7-456b-8f2e-8264db769864
+
+	measure 'Ventas totales' = SUM(Ventas[importe])
+		formatString: #,0.00
+		lineageTag: d4769f61-9993-4bb0-9cfd-1ec855bae2e8
+
+	measure 'Coste total' = SUM(Ventas[Coste linea])
+		formatString: #,0.00
+		lineageTag: f449f005-d62d-4d8e-89d8-7e0177eea5a7
+
+	measure 'Margen %' = DIVIDE(SUM(Ventas[importe]) - SUM(Ventas[Coste linea]), SUM(Ventas[importe]))
+		formatString: 0.0 %
+		lineageTag: a80daf8b-013d-41f9-9cf9-4baac38b9f6e
+
+	measure 'Promedio margen fila' = AVERAGE(Ventas[Margen por línea])
+		lineageTag: a143a627-80f5-4420-9ead-f1aa60f54b0d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Líneas = COUNTROWS(Ventas)
+		formatString: 0
+		lineageTag: 161277eb-ccb4-476b-8026-130f42f265fb
+
+	measure Pedidos = DISTINCTCOUNT(Ventas[pedido_id])
+		formatString: #,0
+		lineageTag: 5766fadd-492b-4b0f-9336-6839b1dd1a29
+
+	measure Ventas = SUMX(Ventas, Ventas[unidades] * Ventas[precio] * (1 - Ventas[descuento]))
+		formatString: #,0.00
+		lineageTag: e7f2ebe6-dfbd-4652-aa50-3f1a861ed505
+
+	measure 'Gasto medio' = DIVIDE([Ventas], [Pedidos])
+		formatString: #,0.00
+		lineageTag: 20ea5060-0d92-41c0-8941-7524bf55125a
+
+	measure 'Ventas entregadas' = CALCULATE([Ventas], Ventas[estado] = "Entregado")
+		formatString: #,0.00
+		lineageTag: b10259d2-335c-4ab0-8c49-d77f4bd1e53d
+
+	measure 'Solo web' = CALCULATE([Ventas], Ventas[canal] = "Web")
+		formatString: #,0.00
+		lineageTag: cf5516b7-a95d-425d-884b-fd07707a6352
+
+	measure 'Ventas con descuento' = CALCULATE([Ventas], FILTER(Ventas, Ventas[descuento] > 0))
+		lineageTag: e9643dc2-b484-4299-88f8-3ec5fb1b0d90
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gasto medio entregado' =
+			
+			VAR Entregadas = CALCULATE([Ventas], Ventas[estado] = "Entregado")
+			VAR PedidosEntregados = CALCULATE([Pedidos], Ventas[estado] = "Entregado")
+			RETURN
+			DIVIDE(Entregadas, PedidosEntregados)
+		lineageTag: 8cf3c443-c3ad-4c5a-87ed-8df877fb0a39
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column linea_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5082c1df-341c-4b52-9b4d-a74b1016fb61
+		summarizeBy: sum
+		sourceColumn: linea_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column pedido_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 7dac59ff-a33f-4356-989d-0de55c708271
+		summarizeBy: sum
+		sourceColumn: pedido_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column producto_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5428c976-2dfd-4960-b097-44410b8065fa
+		summarizeBy: none
+		sourceColumn: producto_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column unidades
+		dataType: int64
+		formatString: 0
+		lineageTag: d90d38de-45b3-4edd-bf4f-0e20db865402
+		summarizeBy: sum
+		sourceColumn: unidades
+
+		annotation SummarizationSetBy = Automatic
+
+	column precio
+		dataType: double
+		lineageTag: 0d31fae7-8572-4701-b800-2b18ec73d600
+		summarizeBy: sum
+		sourceColumn: precio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column descuento
+		dataType: double
+		lineageTag: 9f40ab00-e200-43cc-a489-8c2b452a96f4
+		summarizeBy: sum
+		sourceColumn: descuento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column canal
+		dataType: string
+		lineageTag: 2221d763-15ca-4bd2-8ade-2f1f8f861165
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado
+		dataType: string
+		lineageTag: 1e486ac1-e3ce-4623-b80f-7b241bb3b8be
+		summarizeBy: none
+		sourceColumn: estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column cliente_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 98d9a024-9780-47ec-88c0-7552fa6aaa08
+		summarizeBy: none
+		sourceColumn: cliente_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9ea5af60-ef6e-4227-945b-eb14ba07e6c3
+		summarizeBy: none
+		sourceColumn: fecha
+
+		variation Variation
+			isDefault
+			relationship: 649aa3a3-26c5-4555-880f-a74c3366c90a
+			defaultHierarchy: LocalDateTable_2b99e8e8-9b21-4bd8-aa9b-e6bdec473eca.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column importe
+		dataType: double
+		lineageTag: 457a340f-2185-46b1-aebe-3107fbeebaa7
+		summarizeBy: sum
+		sourceColumn: importe
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Dia = DATE(YEAR(Ventas[fecha]), MONTH(Ventas[fecha]), DAY(Ventas[fecha]))
+		formatString: General Date
+		lineageTag: ece5afa7-7883-4a4f-b892-a59290c056cd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Periodo = FORMAT(Ventas[fecha], "yyyy-mm")
+		lineageTag: 9d85f5be-1f59-4e10-be58-37f7f257d08b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Coste linea' = [unidades] * RELATED(Producto[coste])
+		lineageTag: 3883eaec-4577-412f-80c0-fae4bea2a6f2
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Margen por línea' = DIVIDE([importe] - [Coste linea], [importe])
+		lineageTag: 3a06ce1c-e9ce-4d83-9ad6-e658e4a7c69d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Tramo = SWITCH(TRUE(), [precio] < 20, "Menos de 20 €", [precio] <= 100, "De 20 a 100 €", "Más de 100 €")
+		lineageTag: 35305a38-883e-4ff3-bc7d-cfe05b88cdf9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Importe linea' = Ventas[unidades] * Ventas[precio] * (1 - Ventas[descuento])
+		lineageTag: f74b9a0c-bbd4-4776-a589-adaefd6eb132
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Ventas = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\brujula\datos\lineas_pedido.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"linea_id", Int64.Type}, {"pedido_id", Int64.Type}, {"producto_id", Int64.Type}, {"unidades", Int64.Type}, {"precio", type number}, {"descuento", type number}}),
+				    #"Consultas combinadas" = Table.NestedJoin(#"Tipo cambiado", {"pedido_id"}, pedidos, {"pedido_id"}, "pedidos", JoinKind.LeftOuter),
+				    #"Se expandió pedidos" = Table.ExpandTableColumn(#"Consultas combinadas", "pedidos", {"canal", "estado"}, {"canal", "estado"}),
+				    #"Consultas combinadas1" = Table.NestedJoin(#"Se expandió pedidos", {"pedido_id"}, pedidos, {"pedido_id"}, "pedidos", JoinKind.LeftOuter),
+				    #"Se expandió pedidos1" = Table.ExpandTableColumn(#"Consultas combinadas1", "pedidos", {"cliente_id", "fecha"}, {"cliente_id", "fecha"}),
+				    #"Personalizada agregada" = Table.AddColumn(#"Se expandió pedidos1", "importe", each [unidades] * [precio] * (1 - [descuento])),
+				    #"Tipo cambiado1" = Table.TransformColumnTypes(#"Personalizada agregada",{{"importe", type number}})
+				in
+				    #"Tipo cambiado1"
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,17 @@
+// Módulo 5. Ventas, pedidos y gasto medio por canal.
+// Las tres medidas ya están en el proyecto, en la tabla Ventas.
+//
+// RESULTADO
+// canal | Ventas | Pedidos | Gasto medio
+// Web | 509.259,84 | 3515 | 144,88
+// App | 263.338,91 | 1824 | 144,37
+// Tienda | 128.168,30 | 934 | 137,23
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Ventas[canal],
+    "Ventas", [Ventas],
+    "Pedidos", [Pedidos],
+    "Gasto medio", [Gasto medio]
+)
+ORDER BY [Ventas] DESC

@@ -1,0 +1,15 @@
+// Módulo 4. La tabla Fecha: un día por fila, sin huecos.
+// Compruébala antes de usar ninguna función de tiempo.
+//
+// RESULTADO
+// Año | Días | Laborables
+// 2024 | 366 | 262
+// 2025 | 365 | 261
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Fecha[Año],
+    "Días", COUNTROWS(Fecha),
+    "Laborables", CALCULATE(COUNTROWS(Fecha), Fecha[Laborable] = "Sí")
+)
+ORDER BY Fecha[Año]

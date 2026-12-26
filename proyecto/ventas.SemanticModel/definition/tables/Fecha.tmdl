@@ -1,0 +1,71 @@
+table Fecha
+	lineageTag: c2091cea-06e9-4c8e-8a71-dd032aab5f32
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: 3725149f-e9fa-4fe4-a33b-524d2e51032c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Año
+		formatString: 0
+		lineageTag: e11ac5a9-f0b1-48d1-aa9c-6f1189dd94fb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Año]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		formatString: 0
+		lineageTag: cb8628ec-3bf2-449e-82bb-d3311d7c9832
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nombre del mes'
+		lineageTag: 694eee9f-5be0-4b98-81ef-0c51031a6d93
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Nombre del mes]
+		sortByColumn: Mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		lineageTag: 7bd71da3-69d2-423c-a6ee-2011145fb9bd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Día de la semana'
+		lineageTag: 1109b539-55d2-4f3a-b629-59541301bf82
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Día de la semana]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Laborable
+		lineageTag: c0c6c970-4407-498b-a8c0-5215007acaff
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Laborable]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fecha = calculated
+		mode: import
+		source = VAR Dias = CALENDAR(DATE(2024, 1, 1), DATE(2025, 12, 31)) RETURN ADDCOLUMNS(Dias, "Año", YEAR([Date]), "Mes", MONTH([Date]), "Nombre del mes", FORMAT([Date], "mmmm"), "Trimestre", "T" & FORMAT([Date], "Q"), "Día de la semana", FORMAT([Date], "dddd"), "Laborable", IF(WEEKDAY([Date], 2) < 6, "Sí", "No"))
+
+	annotation PBI_Id = 0abc04269d5f41dca0f2a4f48d6ab32c
+

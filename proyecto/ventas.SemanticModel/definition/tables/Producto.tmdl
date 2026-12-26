@@ -1,0 +1,62 @@
+table Producto
+	lineageTag: 627b2304-f2d5-454d-af59-38599486cb9b
+
+	column producto_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 112fcf1e-7930-4f82-9b1d-75b9b2fc97c1
+		summarizeBy: none
+		sourceColumn: producto_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column producto
+		dataType: string
+		lineageTag: 7a085fd4-2e71-4be8-bfcb-39f1ee39ed09
+		summarizeBy: none
+		sourceColumn: producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		lineageTag: 023dd915-91e9-4af2-b4ca-4b290c648d62
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column precio
+		dataType: double
+		lineageTag: 137b78f7-cbf8-45cc-8b43-5f1ec9d55d6b
+		summarizeBy: none
+		sourceColumn: precio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column coste
+		dataType: double
+		lineageTag: 6a180cc5-fa50-487e-9e13-839480b2d985
+		summarizeBy: none
+		sourceColumn: coste
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Producto = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\brujula\datos\productos.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"producto_id", Int64.Type}, {"producto", type text}, {"categoria", type text}, {"precio", type number}, {"coste", type number}})
+				in
+				    #"Tipo cambiado"
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

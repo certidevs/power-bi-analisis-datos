@@ -1,0 +1,20 @@
+// Módulo 5. El margen de cada categoría, calculado de dos maneras.
+// La medida divide los totales. La otra promedia el margen de cada línea, y
+// una línea de 10 euros pesa lo mismo que una de 300: por eso no coinciden.
+//
+// RESULTADO
+// categoria | Margen % | Promedio de las líneas
+// Acampada | 0,4185 | 0,4391
+// Accesorios | 0,5336 | 0,5259
+// Calzado | 0,4335 | 0,4319
+// Electrónica | 0,1596 | 0,1708
+// Mochilas | 0,4769 | 0,5035
+// Ropa | 0,5235 | 0,5600
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Producto[categoria],
+    "Margen %", [Margen %],
+    "Promedio de las líneas", AVERAGE(Ventas[Margen por línea])
+)
+ORDER BY Producto[categoria]

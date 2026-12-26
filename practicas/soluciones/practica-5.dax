@@ -1,0 +1,26 @@
+// Práctica 5. Cuántos productos de cada categoría venden más que la media de
+// su propia categoría. La media se guarda en una variable antes de recorrer.
+//
+// RESULTADO
+// categoria | Productos | Sobre la media
+// Acampada | 6 | 4
+// Accesorios | 6 | 2
+// Calzado | 6 | 3
+// Electrónica | 4 | 1
+// Mochilas | 5 | 2
+// Ropa | 9 | 3
+
+DEFINE
+    MEASURE Producto[Productos] = COUNTROWS(Producto)
+    MEASURE Producto[Sobre la media] =
+        VAR MediaCategoria = AVERAGEX(Producto, [Ventas])
+        RETURN
+            COUNTROWS(FILTER(Producto, [Ventas] > MediaCategoria))
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Producto[categoria],
+    "Productos", [Productos],
+    "Sobre la media", [Sobre la media]
+)
+ORDER BY Producto[categoria]

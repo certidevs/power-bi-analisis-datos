@@ -1,0 +1,24 @@
+// Práctica 4. Cada trimestre de 2025 frente al mismo trimestre de 2024.
+//
+// RESULTADO
+// Trimestre | Ventas | Año anterior | Crecimiento
+// T1 | 100.878,35 | 85.671,61 | 0,1775
+// T2 | 119.680,00 | 116.967,57 | 0,0232
+// T3 | 138.113,72 | 101.849,83 | 0,3561
+// T4 | 127.541,52 | 110.064,45 | 0,1588
+
+DEFINE
+    MEASURE Ventas[Ventas año anterior] =
+        CALCULATE([Ventas], SAMEPERIODLASTYEAR(Fecha[Date]))
+
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(
+        Fecha[Trimestre],
+        "Ventas", [Ventas],
+        "Año anterior", [Ventas año anterior],
+        "Crecimiento", DIVIDE([Ventas] - [Ventas año anterior], [Ventas año anterior])
+    ),
+    Fecha[Año] = 2025
+)
+ORDER BY Fecha[Trimestre]

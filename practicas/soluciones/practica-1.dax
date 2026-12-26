@@ -1,0 +1,17 @@
+// Práctica 1. Ventas y clientes que compran, por canal de captación.
+//
+// RESULTADO
+// captacion | Ventas | Clientes que compran | Ventas por cliente
+// Buscador | 385.739,41 | 367 | 1.051,06
+// Redes sociales | 258.022,85 | 262 | 984,82
+// Recomendación | 161.554,16 | 161 | 1.003,44
+// Boletín | 95.450,63 | 93 | 1.026,35
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Cliente[captacion],
+    "Ventas", [Ventas],
+    "Clientes que compran", DISTINCTCOUNT(Ventas[cliente_id]),
+    "Ventas por cliente", DIVIDE([Ventas], DISTINCTCOUNT(Ventas[cliente_id]))
+)
+ORDER BY [Ventas] DESC

@@ -1,0 +1,37 @@
+// Módulo 5. Los cinco productos que más venden, con su puesto y la parte de
+// las ventas que suman entre ellos y los que van por delante.
+//
+// RESULTADO
+// producto_id | producto | Ventas | Puesto | Acumulado
+// 107 | Chaqueta Posets | 69.971,10 | 1 | 0,0777
+// 108 | Chaqueta de plumas Vallibierna | 66.554,10 | 2 | 0,1516
+// 130 | Radiobaliza Alud | 64.255,10 | 3 | 0,2229
+// 116 | Mochila Peñalara 20 L | 52.220,82 | 4 | 0,2809
+// 118 | Mochila Almanzor 60 L | 40.921,60 | 5 | 0,3263
+
+DEFINE
+    MEASURE Producto[Puesto] =
+        RANKX(ALL(Producto[producto_id], Producto[producto]), [Ventas])
+    MEASURE Producto[Acumulado] =
+        VAR PuestoFila = [Puesto]
+        VAR VentasAcumuladas =
+            SUMX(
+                FILTER(ALL(Producto[producto_id], Producto[producto]), [Puesto] <= PuestoFila),
+                [Ventas]
+            )
+        RETURN
+            DIVIDE(VentasAcumuladas, CALCULATE([Ventas], REMOVEFILTERS(Producto)))
+
+EVALUATE
+TOPN(
+    5,
+    SUMMARIZECOLUMNS(
+        Producto[producto_id],
+        Producto[producto],
+        "Ventas", [Ventas],
+        "Puesto", [Puesto],
+        "Acumulado", [Acumulado]
+    ),
+    [Ventas], DESC
+)
+ORDER BY [Ventas] DESC

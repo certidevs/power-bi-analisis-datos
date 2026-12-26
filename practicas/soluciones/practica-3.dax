@@ -1,0 +1,18 @@
+// Práctica 3. Lo que se vende cada día, entre semana y en fin de semana.
+// Se divide entre los días del calendario, no entre los días con ventas.
+//
+// RESULTADO
+// Laborable | Días | Ventas por día
+// Sí | 523 | 1.147,41
+// No | 208 | 1.445,53
+
+DEFINE
+    MEASURE Ventas[Ventas por día] = DIVIDE([Ventas], COUNTROWS(Fecha))
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Fecha[Laborable],
+    "Días", COUNTROWS(Fecha),
+    "Ventas por día", [Ventas por día]
+)
+ORDER BY Fecha[Laborable] DESC
